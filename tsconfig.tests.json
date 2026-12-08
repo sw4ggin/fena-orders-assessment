@@ -1,0 +1,20 @@
+{
+  // Type-checks test files and scripts, which `tsc -b` skips (they are not compiled to dist).
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [
+    "packages/*/src/**/*.test.ts",
+    "apps/api/src/**/*.test.ts",
+    "apps/api/test/**/*.ts",
+    "apps/worker/src/**/*.test.ts",
+    "apps/worker/test/**/*.ts",
+    "scripts/*.ts"
+  ]
+}

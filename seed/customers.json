@@ -1,0 +1,75 @@
+[
+  {
+    "id": "cus_001",
+    "name": "Alice Green",
+    "email": "alice@example.com",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 3,
+    "abandonedOrdersCount": 1,
+    "discountCoupons": [
+      { "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null },
+      { "code": "FURNI20", "expired": false, "discountPercentage": 20, "category": "furniture" },
+      { "code": "SUMMER15", "expired": true, "discountPercentage": 15, "category": null }
+    ]
+  },
+  {
+    "id": "cus_002",
+    "name": "Brian O'Neill",
+    "email": "brian@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      { "code": "TECH15", "expired": false, "discountPercentage": 15, "category": "electronics" }
+    ]
+  },
+  {
+    "id": "cus_003",
+    "name": "Chloe Hart",
+    "email": "chloe@example.com",
+    "deliveryCountry": "GB",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 1,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      { "code": "SAVE5", "expired": false, "discountPercentage": 5, "category": null }
+    ]
+  },
+  {
+    "id": "cus_004",
+    "name": "Declan Murphy",
+    "email": "declan@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 2,
+    "abandonedOrdersCount": 3,
+    "discountCoupons": []
+  },
+  {
+    "id": "cus_005",
+    "name": "Emma Wood",
+    "email": "emma@example.com",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 12,
+    "abandonedOrdersCount": 4,
+    "discountCoupons": [
+      { "code": "TECH10", "expired": true, "discountPercentage": 10, "category": "electronics" }
+    ]
+  },
+  {
+    "id": "cus_006",
+    "name": "Fiona Kelly",
+    "email": "fiona@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      { "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null },
+      { "code": "FURNI25", "expired": false, "discountPercentage": 25, "category": "furniture" }
+    ]
+  }
+]

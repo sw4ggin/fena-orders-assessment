@@ -1,0 +1,110 @@
+[
+  {
+    "id": "prd_001",
+    "name": "Oak Dining Table",
+    "shortDescription": "Solid oak table, seats six.",
+    "inStock": 5,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 45000, "eurMinor": 52000 }
+  },
+  {
+    "id": "prd_002",
+    "name": "Ergonomic Office Chair",
+    "shortDescription": "Adjustable lumbar support and armrests.",
+    "inStock": 12,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 18999, "eurMinor": 21999 }
+  },
+  {
+    "id": "prd_003",
+    "name": "Walnut Bookshelf",
+    "shortDescription": "Five shelves, walnut veneer.",
+    "inStock": 0,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 8999, "eurMinor": 10499 }
+  },
+  {
+    "id": "prd_004",
+    "name": "Made-to-Order Sofa",
+    "shortDescription": "Three-seater, built after ordering.",
+    "inStock": 0,
+    "allowSellingWhenOutOfStock": true,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 79900, "eurMinor": 92500 }
+  },
+  {
+    "id": "prd_005",
+    "name": "Wireless Headphones",
+    "shortDescription": "Noise cancelling, 30h battery.",
+    "inStock": 25,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 12999, "eurMinor": 14999 }
+  },
+  {
+    "id": "prd_006",
+    "name": "27\" 4K Monitor",
+    "shortDescription": "IPS panel, USB-C power delivery.",
+    "inStock": 1,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 32999, "eurMinor": 37999 }
+  },
+  {
+    "id": "prd_007",
+    "name": "UK Plug USB-C Charger",
+    "shortDescription": "65W GaN charger with a UK plug.",
+    "inStock": 100,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 1999 }
+  },
+  {
+    "id": "prd_008",
+    "name": "Smart Desk Lamp",
+    "shortDescription": "Dimmable, app controlled.",
+    "inStock": 8,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "eurMinor": 4599 }
+  },
+  {
+    "id": "prd_009",
+    "name": "Ceramic Mug",
+    "shortDescription": "Hand-glazed, 350ml.",
+    "inStock": 50,
+    "allowSellingWhenOutOfStock": false,
+    "category": null,
+    "priceList": { "gbpMinor": 1250, "eurMinor": 1450 }
+  },
+  {
+    "id": "prd_010",
+    "name": "Cable Organiser",
+    "shortDescription": "Silicone clips, pack of 6.",
+    "inStock": 200,
+    "allowSellingWhenOutOfStock": false,
+    "category": null,
+    "priceList": { "gbpMinor": 499, "eurMinor": 599 }
+  },
+  {
+    "id": "prd_011",
+    "name": "Laptop Stand",
+    "shortDescription": "Aluminium, foldable.",
+    "inStock": 2,
+    "allowSellingWhenOutOfStock": true,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 3999, "eurMinor": 4599 }
+  },
+  {
+    "id": "prd_012",
+    "name": "Discontinued Side Table",
+    "shortDescription": "No longer priced in any currency.",
+    "inStock": 4,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": {}
+  }
+]

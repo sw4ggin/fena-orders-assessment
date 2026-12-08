@@ -1,0 +1,250 @@
+// Data model: docs/ARCHITECTURE.md (Data model). Money is always integer minor units; percentages are basis points.
+// Constraints Prisma cannot express (CHECKs) are added by hand in the migration SQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Country {
+  GB
+  IE
+}
+
+enum Currency {
+  GBP
+  EUR
+}
+
+enum Category {
+  furniture
+  electronics
+}
+
+enum OrderStatus {
+  pending_payment
+  confirmed
+  cancelled
+  refunded
+}
+
+enum PaymentStatus {
+  pending
+  failed
+  paid
+  expired
+  /// The customer cancelled the order before paying.
+  cancelled
+  refund_pending
+  refunded
+}
+
+enum PaymentOutcome {
+  success
+  failure
+}
+
+enum RefundStatus {
+  pending
+  succeeded
+  /// Ran out of attempts; an operator re-drives it (the order stays refund_pending).
+  failed
+}
+
+enum OutboxStatus {
+  pending
+  sent
+  dead
+}
+
+// ---------- Existing data (owned by the customer/product modules) ----------
+
+model Customer {
+  id                   String   @id
+  name                 String
+  /// Stored lower-cased and trimmed (CHECK in migration), so lookups are case-insensitive.
+  email                String   @unique
+  deliveryCountry      Country  @map("delivery_country")
+  orderCurrency        Currency @map("order_currency")
+  completedOrdersCount Int      @default(0) @map("completed_orders_count")
+  abandonedOrdersCount Int      @default(0) @map("abandoned_orders_count")
+
+  coupons Coupon[]
+  orders  Order[]
+
+  @@map("customers")
+}
+
+model Coupon {
+  id         String    @id @default(uuid()) @db.Uuid
+  customerId String    @map("customer_id")
+  /// Stored upper-cased (CHECK in migration). Unique per customer, not globally.
+  code       String
+  expired    Boolean
+  /// discountPercentage × 100, e.g. 10% = 1000.
+  discountBp Int       @map("discount_bp")
+  category   Category?
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  orders   Order[]
+
+  @@unique([customerId, code])
+  @@map("coupons")
+}
+
+model Product {
+  id                          String    @id
+  name                        String
+  shortDescription            String    @map("short_description")
+  /// May be negative when allowSellingWhenOutOfStock is true: the number of backordered units.
+  inStock                     Int       @map("in_stock")
+  allowSellingWhenOutOfStock  Boolean   @map("allow_selling_when_out_of_stock")
+  category                    Category?
+  priceGbpMinor               Int?      @map("price_gbp_minor")
+  priceEurMinor               Int?      @map("price_eur_minor")
+
+  orderLines OrderLine[]
+
+  @@map("products")
+}
+
+model VatRate {
+  country Country @id
+  /// 20% = 2000.
+  rateBp  Int     @map("rate_bp")
+
+  @@map("vat_rates")
+}
+
+// ---------- Orders module ----------
+
+model Order {
+  id              String        @id @default(uuid()) @db.Uuid
+  customerId      String        @map("customer_id")
+  idempotencyKey  String        @map("idempotency_key")
+  /// Hash of the create request, so a reused key with a different body can be rejected.
+  requestHash     String        @map("request_hash")
+  currency        Currency
+  deliveryCountry Country       @map("delivery_country")
+  vatRateBp       Int           @map("vat_rate_bp")
+  couponId        String?       @map("coupon_id") @db.Uuid
+  couponCode      String?       @map("coupon_code")
+  /// Copy of the coupon's category at order time (null = applies to all lines).
+  couponCategory  Category?     @map("coupon_category")
+  discountBp      Int?          @map("discount_bp")
+  subtotalMinor   Int           @map("subtotal_minor")
+  discountMinor   Int           @map("discount_minor")
+  vatMinor        Int           @map("vat_minor")
+  totalMinor      Int           @map("total_minor")
+  status          OrderStatus   @default(pending_payment)
+  paymentStatus   PaymentStatus @default(pending) @map("payment_status")
+  expiresAt       DateTime      @map("expires_at") @db.Timestamptz(3)
+  paidAt          DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer        Customer         @relation(fields: [customerId], references: [id])
+  coupon          Coupon?          @relation(fields: [couponId], references: [id])
+  lines           OrderLine[]
+  paymentAttempts PaymentAttempt[]
+  refund          Refund?
+  emails          EmailOutbox[]
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt(sort: Desc)])
+  /// Expiry sweeper: unpaid orders past their deadline.
+  @@index([paymentStatus, expiresAt])
+  @@map("orders")
+}
+
+model OrderLine {
+  id             String    @id @default(uuid()) @db.Uuid
+  orderId        String    @map("order_id") @db.Uuid
+  productId      String    @map("product_id")
+  /// Snapshot of the product at order time.
+  productName    String    @map("product_name")
+  category       Category?
+  unitPriceMinor Int       @map("unit_price_minor")
+  quantity       Int
+  netMinor       Int       @map("net_minor")
+  discountMinor  Int       @map("discount_minor")
+  vatMinor       Int       @map("vat_minor")
+  grossMinor     Int       @map("gross_minor")
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_lines")
+}
+
+model PaymentAttempt {
+  id             String         @id @default(uuid()) @db.Uuid
+  orderId        String         @map("order_id") @db.Uuid
+  idempotencyKey String         @map("idempotency_key")
+  requestHash    String         @map("request_hash")
+  outcome        PaymentOutcome
+  /// The HTTP response returned for this attempt, replayed when the same key is sent again.
+  responseStatus Int            @map("response_status")
+  responseBody   Json           @map("response_body")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([orderId, idempotencyKey])
+  @@map("payment_attempts")
+}
+
+model Refund {
+  id          String       @id @default(uuid()) @db.Uuid
+  /// One refund per order (full refunds only).
+  orderId     String       @unique @map("order_id") @db.Uuid
+  status      RefundStatus @default(pending)
+  amountMinor Int          @map("amount_minor")
+  attempts    Int          @default(0)
+  nextAttemptAt DateTime   @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lastError   String?      @map("last_error")
+  requestedAt DateTime     @default(now()) @map("requested_at") @db.Timestamptz(3)
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([status, nextAttemptAt])
+  @@map("refunds")
+}
+
+/// Transactional outbox: written in the same transaction as the payment, sent by the worker.
+model EmailOutbox {
+  id            String       @id @default(uuid()) @db.Uuid
+  orderId       String       @map("order_id") @db.Uuid
+  /// Idempotency key passed to the email provider, e.g. "order-confirmation:<orderId>".
+  messageKey    String       @unique @map("message_key")
+  status        OutboxStatus @default(pending)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt        DateTime?    @map("sent_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([status, nextAttemptAt])
+  @@map("email_outbox")
+}
+
+/// Fake email provider's mailbox (local stand-in for a real provider).
+model SentEmail {
+  id         String   @id @default(uuid()) @db.Uuid
+  /// Unique: the fake provider de-duplicates by key, like real providers' idempotency keys.
+  messageKey String   @unique @map("message_key")
+  to         String
+  subject    String
+  body       String
+  sentAt     DateTime @default(now()) @map("sent_at") @db.Timestamptz(3)
+
+  @@map("sent_emails")
+}

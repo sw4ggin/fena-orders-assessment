@@ -1,0 +1,44 @@
+%% Production architecture of the Orders module. Source for docs/architecture.svg / .png (see ARCHITECTURE.md).
+%% Green = implemented, amber = simulated locally, grey dashed = to be introduced for production.
+flowchart TB
+    classDef impl fill:#e3f5ea,stroke:#1f7a45,color:#1b1f24
+    classDef sim fill:#fff3d6,stroke:#8a5a00,color:#1b1f24
+    classDef todo fill:#eceff3,stroke:#5f6b7a,color:#1b1f24,stroke-dasharray: 5 4
+
+    customer([Customer])
+    support([Support / ops])
+
+    web[Web app: React SPA<br/>served from a CDN]:::impl
+    ops[Ops console<br/>dead letters, failed refunds, re-drive]:::sim
+
+    gw[Load balancer / API gateway<br/>TLS, authentication, rate limits]:::todo
+    idp[Identity provider]:::todo
+
+    subgraph svc[Orders module: stateless, any number of instances]
+        worker[Worker<br/>expiry sweeper, email outbox, refunds]:::impl
+        api[Orders API<br/>quote, create, pay, cancel, refund]:::impl
+    end
+
+
+    pay[Payment provider<br/>authorise, capture, refund, webhooks]:::sim
+    mail[Email provider<br/>dedupes by message key]:::sim
+    catalog[Customer and product modules<br/>owned by other teams]:::sim
+    obs[Observability<br/>logs, metrics, traces, alerts]:::todo
+    pg[(PostgreSQL<br/>orders, payment attempts,<br/>outbox, refunds)]:::impl
+    replica[(Replica + point-in-time backups)]:::todo
+
+    customer --> web
+    support --> ops
+    web -- HTTPS JSON --> gw
+    ops --> gw
+    gw -.- idp
+    gw --> api
+    worker -- polls with SKIP LOCKED --> pg
+    api -- one transaction per command --> pg
+    pg -.-> replica
+    api -- payment with idempotency key --> pay
+    pay -. webhooks .-> gw
+    worker -- refund, refund id as key --> pay
+    worker -- send, message key --> mail
+    api -- customers, products, coupons --> catalog
+    svc -.-> obs

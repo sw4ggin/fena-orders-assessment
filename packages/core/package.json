@@ -1,0 +1,22 @@
+{
+  "name": "@fena/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Server-side code shared by the API and the worker: database client, config, domain logic.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "dotenv -e ../../.env -- prisma migrate deploy",
+    "db:migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
+    "db:seed": "dotenv -e ../../.env -- node dist/seed/run.js"
+  },
+  "dependencies": {
+    "@fena/shared": "0.0.0",
+    "@prisma/client": "~6.19.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "~6.19.3"
+  }
+}
